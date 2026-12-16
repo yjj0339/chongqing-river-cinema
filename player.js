@@ -51,7 +51,7 @@ const groupCover=(group,kind)=>kind==='sites'?shots[(pickCover[group[0].scene]||
 const qualityNames={auto:'自动',2160:'4K',1080:'1080p',720:'720p',480:'480p'}
 const supported=[2160,1080,720,480]
 let mode='takes', selectedCategory='全部', clip=-1, last=-1, hasCC=false, barClock, quietUntil=0, updateID=0, messageClock, noticeClock
-let state='idle', source='none', media=null, wantPlay=false, pending=null, chosen='auto', rate=1, startFrame=0, generation=0
+let state='idle', source='none', media=null, wantPlay=false, pending=null, chosen='720', rate=1, startFrame=0, generation=0
 const $el=(tag,cl,parent,text)=>{
   const el=document.createElement(tag)
   if(cl)el.className=cl
@@ -287,7 +287,7 @@ function connect(force=false){
   $('error').hidden=true;shell.classList.remove('failed')
   state='loading';busy(true)
   const native=video.canPlayType('application/vnd.apple.mpegurl')&&(!window.MediaSource||/iP(ad|hone|od)|AppleWebKit.*Version\//i.test(navigator.userAgent))
-  if(force||location.protocol==='file:'){
+  if(true){
     source='mp4';chosen='720';paintOptions();direct('film/mobile.mp4');return
   }
   if(native){
@@ -415,7 +415,7 @@ function init(){
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#quality'))showOptions(false)})
   shell.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')visible()})
   shell.addEventListener('focusin',visible)
-  for(const key of ['auto',...supported.map(String)]){
+  for(const key of ['720']){
     const el=$el('button','',$('qualities'),qualityNames[key])
     $el('small','',el,({auto:'随网速调整',2160:'超高清',1080:'全高清',720:'高清',480:'流畅'})[key])
     el.dataset.size=key
