@@ -284,3 +284,11 @@ dialog .credit{font-size:13px;margin:12px 0;color:var(--dim)}
 @media(max-width:370px){:root{--pad:12px}#brand b{font-size:13px}.switcher{gap:13px}.headActions{gap:1px}#about,#share{width:32px;height:32px}.stats span:first-child{display:none}.stats span:last-child:before{display:none}.entry strong{font-size:14px}#options{padding:7px 8px}.chapter .thumb time{display:none}}
 @media(max-width:340px){#about{display:none}#filters button{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.001ms!important;scroll-behavior:auto!important}}
+
+#tooltip{max-width:min(184px,80%);padding:5px 5px 7px;border-radius:11px;text-align:center}
+#tooltip img{aspect-ratio:16/9;width:174px;object-fit:cover;border-radius:7px;margin:0 auto 6px}
+#tooltip span{display:block;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+#seek:focus-visible + #tooltip{outline:2px solid white}
+#seekArea:has(#seek:focus-visible) .track{box-shadow:0 0 0 2px #173c37,0 0 0 4px white}
+@media(max-width:660px){#tooltip{width:min(142px,77%);padding:4px 4px 5px;font-size:11px;bottom:22px}#tooltip img{width:120px;max-height:61px;margin-bottom:4px}#seekArea{height:23px}}
+@media(max-height:360px),(max-width:344px){#tooltip img{display:none}}

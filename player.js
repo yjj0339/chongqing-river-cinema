@@ -50,6 +50,13 @@ const pickCover={1:1,2:58,3:50,8:10,9:56,11:13,12:17,13:20,14:24,23:42,24:45,25:
 const groupCover=(group,kind)=>kind==='sites'?shots[(pickCover[group[0].scene]||group[0].no)-1]:group[0]
 const qualityNames={auto:'自动',2160:'4K',1080:'1080p',720:'720p',480:'480p'}
 const supported=[2160,1080,720,480]
+const smallScreen=matchMedia('(max-width: 920px), (pointer: coarse)')
+let scrubbing=false
+function autoCap(h){
+  if(!h||!h.levels.length)return
+  const max=navigator.connection?.saveData?720:(smallScreen.matches&&!document.fullscreenElement?1080:2160)
+  h.autoLevelCapping=chosen==='auto'?h.levels.reduce((p,l,i)=>l.height<=max?i:p,0):-1
+}
 let mode='takes', selectedCategory='全部', clip=-1, last=-1, hasCC=false, barClock, quietUntil=0, updateID=0, messageClock, noticeClock
 let state='idle', source='none', media=null, wantPlay=false, pending=null, chosen='auto', rate=1, startFrame=0, generation=0
 const $el=(tag,cl,parent,text)=>{
@@ -142,7 +149,7 @@ function view(id){
     if(b.dataset.view===id)b.setAttribute('aria-current','page')
     else b.removeAttribute('aria-current')
   }
-  if(gallery){if(!video.paused)pause();galleryView()}else mark(true)
+  if(gallery){if(wantPlay||!video.paused)pause();galleryView()}else mark(true)
   window.scrollTo({top:0,behavior:'instant'})
 }
 function galleryView(){
@@ -164,8 +171,10 @@ function galleryView(){
 function refresh(){
   const f=frame()
   if(f===last)return
-  last=f;seek.value=f;time.textContent=format(f)
-  const pos=(100*f/(frames-1))+'%'
+  last=f
+  if(!scrubbing){seek.value=f;time.textContent=format(f)}
+  seek.setAttribute('aria-valuetext',format(scrubbing?Number(seek.value):f))
+  const pos=(100*(scrubbing?Number(seek.value):f)/(frames-1))+'%'
   $('head').style.left=pos;$('watched').style.width=pos
   let index=shots.findIndex(s=>s.end>f)
   if(index===clip||index<0)return
@@ -188,7 +197,7 @@ function progress(){
 }
 function visible(){
   shell.classList.remove('hidebar');clearTimeout(barClock)
-  if(!video.paused&&$('options').hidden)barClock=setTimeout(()=>{if(!video.paused&&$('options').hidden)shell.classList.add('hidebar')},2600)
+  if(!video.paused&&$('options').hidden)barClock=setTimeout(()=>{if(!scrubbing&&!video.paused&&$('options').hidden)shell.classList.add('hidebar')},2600)
 }
 function busy(flag){
   clearTimeout(messageClock)
@@ -225,6 +234,7 @@ function seekTo(f,play=true){
   if(video.readyState>0){
     const t=(pending+.009)/fps
     pending=null
+    if(!play&&!video.paused)video.pause()
     video.currentTime=t
   }
   if(wantPlay)playNow()
@@ -234,7 +244,8 @@ function go(i){
   const idx=Math.max(0,Math.min(shots.length-1,i))
   showOptions(false)
   seekTo(shots[idx].start,true)
-  if(shell.getBoundingClientRect().bottom<100&&!document.fullscreenElement)shell.scrollIntoView({block:'start'})
+  const b=shell.getBoundingClientRect()
+  if((b.top<0||b.bottom>innerHeight)&&!document.fullscreenElement) shell.scrollIntoView({block:'center',behavior:'instant'})
 }
 function toggle(){
   if(state==='idle'||state==='error'){seekTo(startFrame,true);return}
@@ -272,6 +283,7 @@ function attach(){
   h.on(Hls.Events.MEDIA_ATTACHED,()=>{if(id===generation)h.loadSource('film/master.m3u8')})
   h.on(Hls.Events.MANIFEST_PARSED,()=>{
     if(id!==generation)return
+    autoCap(h)
     const slot=h.levels.findIndex(row=>row.height===Number(chosen))
     if(slot>=0)h.startLevel=slot
     const t=Math.max(0,frame()/fps)
@@ -326,6 +338,7 @@ function setQuality(key){
   if(source==='mse'&&media&&media.levels.length){
     const target=media.levels.findIndex(l=>l.height===Number(key))
     if(key!=='auto'&&target<0){chosen='auto';paintOptions();say('这台设备使用自动清晰度');return}
+    autoCap(media)
     media.currentLevel=target
     if(wantPlay)playNow()
   }else{
@@ -355,7 +368,7 @@ function search(open){
 }
 const sheet=$('sheet')
 function dialog(section){
-  if(!video.paused)pause()
+  if(wantPlay||!video.paused)pause()
   $('aboutContent').hidden=section!=='about'
   $('shareContent').hidden=section!=='share'
   const label=$(section+'Content').querySelector('h2')
@@ -411,7 +424,7 @@ function init(){
   on('prev',()=>go(clip-1));on('next',()=>go(clip+1));on('skip',()=>go(clip+1))
   on('quality',()=>showOptions($('options').hidden));on('closeQ',()=>showOptions(false))
   on('cc',subtitles);on('full',fullscreen)
-  document.addEventListener('fullscreenchange',()=>{visible();iconName('full',document.fullscreenElement?'shrink':'full')})
+  document.addEventListener('fullscreenchange',()=>{visible();autoCap(media);iconName('full',document.fullscreenElement?'shrink':'full')})
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#quality'))showOptions(false)})
   shell.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')visible()})
   shell.addEventListener('focusin',visible)
@@ -427,15 +440,37 @@ function init(){
     el.onclick=()=>{rate=speed;video.playbackRate=speed;paintOptions();showOptions(false)}
   }
   paintOptions()
+  window.addEventListener('resize',()=>autoCap(media),{passive:true})
+  const preview=$el('img','',$('tooltip'))
+  preview.alt=''
+  const hoverText=$el('span','',$('tooltip'))
   const hover=v=>{
     const out=$('tooltip'),q=shots.find(s=>s.end>v)
-    out.textContent=format(v)+' · '+q.chapter
+    if(preview.dataset.clip!==String(q.no)){
+      preview.dataset.clip=String(q.no);preview.src=thumb(q)
+    }
+    hoverText.textContent=format(v)+' · '+q.title
     out.hidden=false
-    out.style.left=Math.min(77,Math.max(23,v/(frames-1)*100))+'%'
+    const clamp=Math.min(48,(out.offsetWidth/2+4)/Math.max(1,seek.clientWidth)*100)
+    out.style.left=Math.min(100-clamp,Math.max(clamp,v/(frames-1)*100))+'%'
   }
-  seek.oninput=()=>hover(Number(seek.value))
-  seek.onchange=()=>{$('tooltip').hidden=true;seekTo(Number(seek.value),state==='idle'||!video.paused)}
-  seek.onpointerleave=()=>$('tooltip').hidden=true
+  const endPreview=()=>{scrubbing=false;$('tooltip').hidden=true;last=-1;visible()}
+  seek.oninput=()=>{
+    scrubbing=true
+    const f=each(Number(seek.value))
+    time.textContent=format(f)
+    const pos=(100*f/(frames-1))+'%'
+    $('head').style.left=pos;$('watched').style.width=pos
+    hover(f);visible()
+  }
+  seek.onchange=()=>{
+    const f=Number(seek.value)
+    endPreview()
+    seekTo(f,state==='idle'||!video.paused)
+  }
+  seek.onpointercancel=()=>{endPreview();refresh()}
+  seek.onblur=()=>{endPreview();refresh()}
+  seek.onpointerleave=()=>{if(!scrubbing)$('tooltip').hidden=true}
   seek.onpointermove=e=>{const rect=seek.getBoundingClientRect();hover(each((e.clientX-rect.left)/rect.width*frames))}
   for(const b of all('[data-list]'))b.onclick=()=>listMode(b.dataset.list)
   for(const b of all('[data-view]'))b.onclick=()=>view(b.dataset.view)
