@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f8f7">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="从朝天门的晨光到洪崖洞的夜色。在 4 分 07 秒里，穿过 30 处重庆地标，随时跳到你想看的那一镜。">
+<meta property="og:title" content="重庆 · 两江四岸">
+<meta property="og:description" content="59 个镜头，30 处地标。跟随一台虚拟电影机穿过重庆。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://yjj0339.github.io/chongqing-river-cinema/poster.jpg">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="preload" as="image" href="poster.jpg" fetchpriority="high">
+<link rel="stylesheet" href="river.css">
+<title>重庆 · 两江四岸 — 山城放映室</title>
+<script src="film-data.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<header class="mast">
+ <div class="bounds mastBody">
+  <a id="brand" href="./" aria-label="山城放映室首页"><img src="mark.svg" width="42" height="42" alt=""><b>山城放映室</b></a>
+  <nav aria-label="浏览方式" class="switcher">
+   <button data-view="show" aria-current="page"><cq-icon name="movie"></cq-icon>放映厅</button>
+   <button data-view="atlas"><cq-icon name="grid"></cq-icon>地标集</button>
+  </nav>
+  <div class="headActions"><button id="about" title="关于影片" aria-label="关于影片"><cq-icon name="info"></cq-icon><span>关于影片</span></button><button id="share" aria-label="分享影片"><cq-icon name="share"></cq-icon><span>分享</span></button></div>
+ </div>
+</header>
+<main class="bounds">
+ <section id="show" aria-label="放映厅">
+  <div class="heroText">
+   <div class="eyebrow"><i></i>CHONGQING <em></em> 29°34′ N&ensp;106°35′ E</div>
+   <div class="headline"><h1>重庆<span>·</span>两江四岸</h1><span class="ultra">4K</span></div>
+   <div class="stats"><span>59 个镜头</span><span>30 处地标</span><span>04:07</span></div>
+  </div>
+  <div class="showGrid">
+   <div class="stage">
+    <div id="player" tabindex="-1" aria-label="播放重庆两江四岸">
+     <video id="video" playsinline webkit-playsinline preload="none" muted controlslist="nodownload" x5-playsinline="true" poster="poster.jpg" aria-label="重庆两江四岸 59 镜连映版"></video>
+     <button id="screen" aria-label="播放或暂停"></button>
+     <div id="centre" aria-hidden="true"><cq-icon name="play"></cq-icon></div>
+     <div id="busy" hidden aria-live="polite"><i></i>正在载入</div>
+     <div id="captions" hidden></div>
+     <div id="error" hidden><p>这段视频暂时没有加载成功</p><button id="retry">重新播放</button><a href="film/mobile.mp4">直接打开 MP4</a></div>
+     <div id="chrome">
+      <div id="seekArea">
+       <div class="track"><i id="buf"></i><i id="watched"></i><div id="ticks" aria-hidden="true"></div><span id="head"></span></div>
+       <input id="seek" aria-label="拖动播放进度" type="range" min="0" max="5938" step="1" value="0">
+       <output id="tooltip" hidden></output>
+      </div>
+      <div class="tools">
+       <button id="play" aria-label="播放"><cq-icon name="play"></cq-icon></button>
+       <button id="skip" aria-label="下一镜"><cq-icon name="skip"></cq-icon></button>
+       <div id="time"><b>00:00</b><span> / 04:07</span></div>
+       <div class="spacer"></div>
+       <button id="cc" aria-label="开关地标字幕" aria-pressed="false"><cq-icon name="caption"></cq-icon></button>
+       <button id="quality" aria-controls="options" aria-expanded="false" aria-label="清晰度与倍速"><span id="tier">自动</span><cq-icon name="down"></cq-icon></button>
+       <button id="full" aria-label="全屏"><cq-icon name="full"></cq-icon></button>
+      </div>
+     </div>
+     <div id="options" class="pop" hidden>
+      <div class="popTitle">画面清晰度<button id="closeQ" aria-label="关闭"><cq-icon name="x"></cq-icon></button></div>
+      <div id="qualities"></div>
+      <div class="popTitle rateTitle">播放速度</div>
+      <div id="rates"></div>
+     </div>
+    </div>
+    <div class="now">
+     <div class="take">
+      <div class="kicker"><span id="takeNo">01 / 59</span><i></i><span id="light">白天</span></div>
+      <h2 id="title">两江交汇 · 山与江</h2>
+     </div>
+     <div class="move">
+      <button id="prev" title="上一镜" aria-label="上一镜"><cq-icon name="back"></cq-icon></button>
+      <button id="next" title="下一镜" aria-label="下一镜"><cq-icon name="next"></cq-icon></button>
+     </div>
+    </div>
+    <div id="also" hidden></div>
+   </div>
+   <aside class="index" aria-label="影片导航">
+    <div class="rail">
+     <div id="tabs">
+      <button data-list="takes" aria-pressed="true">镜头<span>59</span></button>
+      <button data-list="sites" aria-pressed="false">地标<span>30</span></button>
+      <button data-list="parts" aria-pressed="false">章节<span>11</span></button>
+      <button id="find" title="搜索地标和镜头" aria-label="搜索地标和镜头"><cq-icon name="search"></cq-icon></button>
+     </div>
+     <div class="lookup" id="searchBox" hidden><cq-icon name="search"></cq-icon><input type="search" enterkeyhint="search" placeholder="搜索地标、街区或镜头" id="query" aria-label="输入名称"><button id="cancel">取消</button></div>
+     <div id="list"></div>
+    </div>
+   </aside>
+  </div>
+  <section id="chapters" aria-label="按章节观看"><div class="sectionHead"><h2>沿江入城</h2><span>全片 11 章</span><div class="spacer"></div><button id="scrollL" aria-label="向前浏览章节"><cq-icon name="back"></cq-icon></button><button id="scrollR" aria-label="向后浏览章节"><cq-icon name="next"></cq-icon></button></div><div id="strip"></div></section>
+ </section>
+ <section id="atlas" hidden>
+  <div class="heroText"><div class="eyebrow"><i></i>CHONGQING <em></em> IN 30 PLACES</div><div class="headline"><h1>地标集</h1><span id="resultCount"></span></div></div>
+  <div class="filterBar"><div id="filters" aria-label="地标分类"></div><label class="lookup"><cq-icon name="search"></cq-icon><input id="filter" type="search" enterkeyhint="search" aria-label="搜索地标集" placeholder="搜索地标"></label></div>
+  <div id="gallery"></div>
+ </section>
+ <footer><div>山城放映室 <i></i> Blender 三维重建</div><button id="source">制作与来源<cq-icon name="upRight"></cq-icon></button></footer>
+</main>
+<dialog id="sheet" aria-label="影片信息">
+ <button class="dismiss" id="close" aria-label="关闭"><cq-icon name="x"></cq-icon></button>
+ <section id="aboutContent" hidden>
+  <div class="eyebrow"><i></i>BEHIND THE FILM</div>
+  <h2>重庆 · 两江四岸</h2>
+  <p>从朝天门码头出发，看索道跨江，坐轻轨穿过李子坝，再回到洪崖洞等一场灯火。</p>
+  <dl><div><dt>镜头</dt><dd>59</dd></div><div><dt>画幅</dt><dd>3840 × 2160</dd></div><div><dt>帧率</dt><dd>24 fps</dd></div><div><dt>时长</dt><dd>04:07</dd></div></dl>
+  <p>这是一部无声的数字城市短片。画面由代码在 Blender 中搭建并渲染。照片仅用于研究外观，建筑细部和地形包含推演。网络版保留全部 5,939 帧，按网速切换清晰度。</p>
+  <p class="credit">地图与地形 © OpenStreetMap contributors · CMAB · GlobalBuildingAtlas · Mapzen · 欧盟联合研究中心。影片供非商业欣赏。播放器代码开源，影像另计。</p>
+  <div class="links"><a href="credits.html">完整资料与许可</a><a id="repo" href="https://github.com/yjj0339/chongqing-river-cinema" rel="noreferrer" target="_blank">开源项目 ↗</a><a href="film/mobile.mp4">MP4</a></div>
+ </section>
+ <section id="shareContent" hidden>
+  <div class="eyebrow"><i></i>SHARE</div><h2>分享这段重庆</h2>
+  <label class="toggle"><input id="startHere" type="checkbox"><span id="shareFrom"></span></label>
+  <div class="shareLine"><input id="url" aria-label="影片链接" readonly><button id="copy">复制</button></div>
+  <button id="nativeShare" hidden><cq-icon name="share"></cq-icon>系统分享</button>
+  <div id="qrcode"><img width="164" height="164" alt="手机扫码看完整影片" src="qr.svg"><p>手机扫码看完整影片</p></div>
+ </section>
+</dialog>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<noscript>请打开 JavaScript 使用分镜导航，或<a href="film/mobile.mp4">直接播放完整影片</a>。</noscript>
+</body>
+</html>
